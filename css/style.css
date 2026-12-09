@@ -134,6 +134,7 @@ html.anim .g0, html.anim .g1 { grid-area: 1 / 1; }
 .shot img { width: 100%; }
 .shot .dg { display: block; width: 100%; height: auto; }
 .dg text { font-family: var(--mono); fill: var(--bone); letter-spacing: .02em; }
+.dg .hi { fill: var(--accent); }
 .visit.mono { color: var(--dim); }
 
 .type-panel { border: 1px solid var(--rule); min-height: 16rem; padding: 1.5rem; display: flex; flex-direction: column; justify-content: flex-end; gap: .2rem; }
@@ -331,6 +332,9 @@ html.anim .steps li.on { opacity: 1; }
   html.anim .ix-n { font-size: clamp(1.25rem, min(4vw, 3.3vh), 2.4rem); }
 }
 
+@media (min-width: 900px) and (max-height: 800px) {
+  html.anim .index a { padding: clamp(.3rem, 1vh, .75rem) 0; }
+}
 @media (max-width: 599px) {
   .nav { justify-content: space-between; }
   .nav .nav-name { display: inline-flex; }
