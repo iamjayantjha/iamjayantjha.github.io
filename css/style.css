@@ -132,6 +132,9 @@ html.anim .g0, html.anim .g1 { grid-area: 1 / 1; }
 .frame-bar span { margin-left: .6rem; }
 .shot { overflow: hidden; }
 .shot img { width: 100%; }
+.shot .dg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--mono); fill: var(--bone); letter-spacing: .02em; }
+.visit.mono { color: var(--dim); }
 
 .type-panel { border: 1px solid var(--rule); min-height: 16rem; padding: 1.5rem; display: flex; flex-direction: column; justify-content: flex-end; gap: .2rem; }
 .tp-big { font-family: var(--display); font-weight: 900; font-stretch: 100%; font-size: clamp(7rem, 34vw, 15rem); line-height: .8; color: var(--accent); margin-bottom: 1rem; }
@@ -409,4 +412,9 @@ html.anim .expand { order: 2; }
 }
 @media (min-width: 1401px) and (max-height: 700px) {
   html.anim .what, html.anim .panel dd { font-size: .85rem; line-height: 1.38; }
+}
+
+/* 1280-1600 wide, 800-950 tall: move the headline block down so it clears the meta lines */
+@media (min-width: 1280px) and (max-width: 1600px) and (min-height: 800px) and (max-height: 950px) {
+  .hero-main { top: calc(7.4rem + var(--A) / 2 + 1.5rem); }
 }

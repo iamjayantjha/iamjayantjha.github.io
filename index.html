@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jayant Anand Jha, Founder and Product Manager</title>
-<meta name="description" content="I take products from zero to one. Case notes on six products I built at Zerostic.">
+<meta name="description" content="I take products from zero to one. Case notes on eight products I built at Zerostic.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Jayant Anand Jha">
 <meta property="og:title" content="Jayant Anand Jha, Founder and Product Manager">
-<meta property="og:description" content="I take products from zero to one. Case notes on six products I built at Zerostic.">
+<meta property="og:description" content="I take products from zero to one. Case notes on eight products I built at Zerostic.">
 <meta property="og:url" content="https://iamjayantjha.github.io/">
 <meta property="og:image" content="https://iamjayantjha.github.io/assets/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="I take products from zero to one. Jayant Anand Jha, Founder and Product Manager.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Jayant Anand Jha, Founder and Product Manager">
-<meta name="twitter:description" content="I take products from zero to one. Case notes on six products I built at Zerostic.">
+<meta name="twitter:description" content="I take products from zero to one. Case notes on eight products I built at Zerostic.">
 <meta name="twitter:image" content="https://iamjayantjha.github.io/assets/og.jpg">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0e0e0c">
@@ -76,17 +76,17 @@
 
   <!-- 2. Intro -->
   <section class="intro on-bone" data-nav="bone" aria-label="About">
-    <p class="intro-text" id="introText">I work where business, design and engineering meet. At Zerostic I have built 20+ products. Six of them are written up here as short case notes: what I found, what I decided, what shipped.</p>
+    <p class="intro-text" id="introText">I work where business, design and engineering meet. At Zerostic I have built 20+ products. Eight of them are written up here as short case notes: what I found, what I decided, what shipped.</p>
   </section>
 
   <!-- 3. Work -->
   <section class="work" id="work" data-nav="dark" aria-label="Case notes">
-    <div class="chap mono" aria-hidden="true"><span id="chapN">00</span><span> / 06</span><span class="chap-line"><i id="chapBar"></i></span></div>
+    <div class="chap mono" aria-hidden="true"><span id="chapN">00</span><span> / 08</span><span class="chap-line"><i id="chapBar"></i></span></div>
     <div class="track" id="track">
 
       <header class="work-intro">
         <h2>Case notes</h2>
-        <p>Six of the 20+ products I have built at Zerostic.</p>
+        <p>Eight of the 20+ products I have built at Zerostic.</p>
         <ol class="index">
           <li><a href="#comstra" data-img="assets/comstra.jpg"><span class="ix-n">ComStra</span><span class="ix-t mono">Compliance platform</span><span class="ix-y mono">2026</span></a></li>
           <li><a href="#jai" data-img="assets/jai.jpg"><span class="ix-n">JAI</span><span class="ix-t mono">Just Artificial Intelligence</span><span class="ix-y mono">2026</span></a></li>
@@ -94,6 +94,8 @@
           <li><a href="#goodmorning" data-img="assets/goodmorning.jpg"><span class="ix-n">Good Morning</span><span class="ix-t mono">Android and Wear OS app</span><span class="ix-y mono">2021</span></a></li>
           <li><a href="#studio"><span class="ix-n">Zerostic Studio</span><span class="ix-t mono">Client portal</span><span class="ix-y mono">2024</span></a></li>
           <li><a href="#research" data-img="assets/research.jpg"><span class="ix-n">Zerostic Research</span><span class="ix-t mono">Research tool</span><span class="ix-y mono">2024</span></a></li>
+          <li><a href="#supervisor"><span class="ix-n">JAI Supervisor</span><span class="ix-t mono">AI agent manager</span><span class="ix-y mono">2026</span></a></li>
+          <li><a href="#social"><span class="ix-n">Social publishing</span><span class="ix-t mono">Zerostic Admin</span><span class="ix-y mono">2026</span></a></li>
         </ol>
       </header>
 
@@ -283,6 +285,119 @@
         </figure>
       </article>
 
+      <article class="panel" id="supervisor">
+        <div class="ghost" aria-hidden="true">07</div>
+        <div class="p-text">
+          <p class="p-no mono">07</p>
+          <h3>JAI Supervisor</h3>
+          <p class="meta mono">Nov 2026 to present</p>
+          <p class="visit mono">Private tool, not public</p>
+          <p class="what">A tool for my Mac where one AI coding assistant works as the manager and hands tasks to other AI coding tools. Each worker runs inside a locked sandbox, and nothing is written until I approve the plan.</p>
+          <dl>
+            <dt class="mono">Found</dt>
+            <dd><p>An early sandbox test showed a worker could get out through ordinary macOS commands.</p></dd>
+            <dt class="mono">Decided</dt>
+            <dd>
+              <p>Block everything by default and allow only what a task needs.</p>
+              <p>Only the tool itself commits code. Workers never do.</p>
+            </dd>
+            <dt class="mono">Shipped</dt>
+            <dd>
+              <p>A full run with real tools. Claude planned the work, Codex made the change inside the sandbox, and the tool merged it after review and my Touch ID approval.</p>
+              <p>A macOS menu bar app, a usage report across four AI coding tools and a tamper-evident log of every action.</p>
+            </dd>
+          </dl>
+        </div>
+        <figure class="p-shot">
+          <div class="frame">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>how it works</span></div>
+            <div class="shot"><svg class="dg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Diagram of JAI Supervisor. A manager, Claude Code, sends tasks to three workers, Codex, OpenCode and Antigravity, each inside its own sandbox. A Touch ID approval gate sits before any write, and every action goes to an audit log.">
+              <defs><marker id="supArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ffd21f"/></marker></defs>
+              <rect width="1200" height="750" fill="#0e0e0c"/>
+              <rect x="60" y="290" width="240" height="170" fill="none" stroke="#ebe5d6" stroke-width="2"/>
+              <text x="180" y="366" text-anchor="middle" font-size="34">MANAGER</text>
+              <text x="180" y="412" text-anchor="middle" font-size="28">Claude Code</text>
+              <line x1="300" y1="375" x2="386" y2="375" stroke="#ebe5d6" stroke-width="2" marker-end="url(#supArrow)"/>
+              <rect x="390" y="300" width="150" height="150" fill="none" stroke="#ffd21f" stroke-width="2"/>
+              <text x="465" y="368" text-anchor="middle" font-size="28">Touch ID</text>
+              <text x="465" y="408" text-anchor="middle" font-size="28">approval</text>
+              <line x1="540" y1="375" x2="656" y2="145" stroke="#ebe5d6" stroke-width="2" marker-end="url(#supArrow)"/>
+              <line x1="540" y1="375" x2="656" y2="345" stroke="#ebe5d6" stroke-width="2" marker-end="url(#supArrow)"/>
+              <line x1="540" y1="375" x2="656" y2="545" stroke="#ebe5d6" stroke-width="2" marker-end="url(#supArrow)"/>
+              <rect x="660" y="60" width="480" height="170" rx="14" fill="none" stroke="#ebe5d6" stroke-width="2" stroke-dasharray="10 8"/>
+              <text x="684" y="100" font-size="26">sandbox</text>
+              <rect x="700" y="118" width="400" height="92" fill="none" stroke="#ebe5d6" stroke-width="2"/>
+              <text x="720" y="152" font-size="26">WORKER</text>
+              <text x="720" y="192" font-size="30">Codex</text>
+              <rect x="660" y="260" width="480" height="170" rx="14" fill="none" stroke="#ebe5d6" stroke-width="2" stroke-dasharray="10 8"/>
+              <text x="684" y="300" font-size="26">sandbox</text>
+              <rect x="700" y="318" width="400" height="92" fill="none" stroke="#ebe5d6" stroke-width="2"/>
+              <text x="720" y="352" font-size="26">WORKER</text>
+              <text x="720" y="392" font-size="30">OpenCode</text>
+              <rect x="660" y="460" width="480" height="170" rx="14" fill="none" stroke="#ebe5d6" stroke-width="2" stroke-dasharray="10 8"/>
+              <text x="684" y="500" font-size="26">sandbox</text>
+              <rect x="700" y="518" width="400" height="92" fill="none" stroke="#ebe5d6" stroke-width="2"/>
+              <text x="720" y="552" font-size="26">WORKER</text>
+              <text x="720" y="592" font-size="30">Antigravity</text>
+              <rect x="60" y="660" width="1080" height="60" fill="none" stroke="#ebe5d6" stroke-width="2"/>
+              <text x="600" y="699" text-anchor="middle" font-size="30">Audit log, every action</text>
+            </svg></div>
+          </div>
+        </figure>
+      </article>
+
+      <article class="panel" id="social">
+        <div class="ghost" aria-hidden="true">08</div>
+        <div class="p-text">
+          <p class="p-no mono">08</p>
+          <h3>Social publishing</h3>
+          <p class="meta mono">Dec 2026, part of Zerostic Admin</p>
+          <p class="visit mono">Internal tool, not public</p>
+          <p class="what">A publishing queue inside Zerostic Admin, our back office. One composer posts to our LinkedIn page, our Facebook Page and two Instagram accounts.</p>
+          <dl>
+            <dt class="mono">Found</dt>
+            <dd><p>Two triggers firing at the same moment could publish the same post twice, or lose it.</p></dd>
+            <dt class="mono">Decided</dt>
+            <dd>
+              <p>Give each post a lock, so only one sender can hold it at a time.</p>
+              <p>Record every attempt per platform and retry only the sends we are unsure about.</p>
+            </dd>
+            <dt class="mono">Shipped</dt>
+            <dd>
+              <p>Live since 1 Dec 2026.</p>
+              <p>Tested with several senders running at once before it went live.</p>
+            </dd>
+          </dl>
+        </div>
+        <figure class="p-shot">
+          <div class="frame">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>how it works</span></div>
+            <div class="shot"><svg class="dg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Diagram of the publishing queue. One composer feeds a queue that holds one lock per post, and the queue posts to a LinkedIn page, a Facebook Page and two Instagram accounts.">
+              <defs><marker id="socArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ffd21f"/></marker></defs>
+              <rect width="1200" height="750" fill="#0e0e0c"/>
+              <rect x="60" y="290" width="240" height="170" fill="none" stroke="#ebe5d6" stroke-width="2"/>
+              <text x="180" y="385" text-anchor="middle" font-size="32">COMPOSER</text>
+              <line x1="300" y1="375" x2="346" y2="375" stroke="#ebe5d6" stroke-width="2" marker-end="url(#socArrow)"/>
+              <rect x="350" y="275" width="320" height="200" fill="none" stroke="#ebe5d6" stroke-width="2"/>
+              <text x="510" y="360" text-anchor="middle" font-size="36">QUEUE</text>
+              <text x="510" y="412" text-anchor="middle" font-size="26" fill="#ffd21f">one lock per post</text>
+              <line x1="670" y1="375" x2="756" y2="125" stroke="#ebe5d6" stroke-width="2" marker-end="url(#socArrow)"/>
+              <line x1="670" y1="375" x2="756" y2="275" stroke="#ebe5d6" stroke-width="2" marker-end="url(#socArrow)"/>
+              <line x1="670" y1="375" x2="756" y2="425" stroke="#ebe5d6" stroke-width="2" marker-end="url(#socArrow)"/>
+              <line x1="670" y1="375" x2="756" y2="575" stroke="#ebe5d6" stroke-width="2" marker-end="url(#socArrow)"/>
+              <rect x="760" y="80" width="380" height="90" fill="none" stroke="#ebe5d6" stroke-width="2"/>
+              <text x="790" y="135" font-size="28">LinkedIn page</text>
+              <rect x="760" y="230" width="380" height="90" fill="none" stroke="#ebe5d6" stroke-width="2"/>
+              <text x="790" y="285" font-size="28">Facebook Page</text>
+              <rect x="760" y="380" width="380" height="90" fill="none" stroke="#ebe5d6" stroke-width="2"/>
+              <text x="790" y="435" font-size="28">Instagram account 1</text>
+              <rect x="760" y="530" width="380" height="90" fill="none" stroke="#ebe5d6" stroke-width="2"/>
+              <text x="790" y="585" font-size="28">Instagram account 2</text>
+            </svg></div>
+          </div>
+        </figure>
+      </article>
+
     </div>
   </section>
 
@@ -381,6 +496,16 @@
           <p class="when mono">Oct 2026</p>
           <h3>Put ComStra in front of real analysts</h3>
           <p>Started testing it with SEBI-registered research analysts working in the live market. Its new pricing went live in November 2026.</p>
+        </li>
+        <li>
+          <p class="when mono">Nov 2026</p>
+          <h3>Started JAI Supervisor</h3>
+          <p>I began building a tool that lets one AI coding assistant manage others, each inside its own sandbox.</p>
+        </li>
+        <li>
+          <p class="when mono">Dec 2026</p>
+          <h3>Shipped social publishing</h3>
+          <p>One composer in our back office now posts to LinkedIn, Facebook and Instagram.</p>
         </li>
         <li class="now">
           <p class="when mono">Today</p>

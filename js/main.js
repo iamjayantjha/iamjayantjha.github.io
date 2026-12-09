@@ -92,7 +92,8 @@
       try { kb = f.matches(':focus-visible'); } catch (err) {}
       focusFig = kb ? f : null;
       syncMarquee();
-      if (kb) bringFig(f);
+      var fr = f.getBoundingClientRect();
+      if (kb && (fr.left < 0 || fr.right > window.innerWidth)) bringFig(f);
       showNote(f);
     });
     bandEl.addEventListener('focusout', function (e) {
