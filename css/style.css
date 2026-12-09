@@ -418,7 +418,7 @@ html.anim .expand { order: 2; }
   html.anim .what, html.anim .panel dd { font-size: .85rem; line-height: 1.38; }
 }
 
-/* 1280-1600 wide, 800-950 tall: move the headline block down so it clears the meta lines */
-@media (min-width: 1280px) and (max-width: 1600px) and (min-height: 800px) and (max-height: 950px) {
+/* 1280px wide and up, 800px tall and up: move the headline block down so it clears the meta lines */
+@media (min-width: 1280px) and (min-height: 800px) {
   .hero-main { top: calc(7.4rem + var(--A) / 2 + 1.5rem); }
 }

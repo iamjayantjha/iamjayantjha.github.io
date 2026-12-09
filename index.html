@@ -292,7 +292,7 @@
           <h3>JAI Supervisor</h3>
           <p class="meta mono">Nov 2026 to present</p>
           <p class="visit mono">Private tool, not public</p>
-          <p class="what">A tool for my Mac where one AI coding assistant works as the manager and hands tasks to other AI coding tools. Each worker runs inside a locked sandbox, and nothing is written until I approve the plan.</p>
+          <p class="what">A tool for my Mac where one AI coding assistant works as the manager and hands tasks to other AI coding tools. Each worker runs in a sandbox, cut off from the rest of my Mac, and nothing is written until I approve the plan.</p>
           <dl>
             <dt class="mono">Found</dt>
             <dd><p>An early sandbox test showed a worker could get out through ordinary macOS commands.</p></dd>
@@ -304,7 +304,7 @@
             <dt class="mono">Shipped</dt>
             <dd>
               <p>A full run with real tools. Claude planned the work, Codex made the change inside the sandbox, and the tool merged it after review and my Touch ID approval.</p>
-              <p>A macOS menu bar app, a usage report across four AI coding tools and a tamper-evident log of every action.</p>
+              <p>A macOS menu bar app, a usage report across four AI coding tools and a log of every action that cannot be quietly edited.</p>
             </dd>
           </dl>
         </div>
@@ -350,16 +350,16 @@
           <p class="what">A publishing queue inside Zerostic Admin, our back office. One composer posts to our LinkedIn page, our Facebook Page and two Instagram accounts.</p>
           <dl>
             <dt class="mono">Found</dt>
-            <dd><p>Two triggers firing at the same moment could publish the same post twice, or lose it.</p></dd>
+            <dd><p>If two publish requests arrived at the same moment, the same post could go out twice, or get lost.</p></dd>
             <dt class="mono">Decided</dt>
             <dd>
-              <p>Give each post a lock, so only one sender can hold it at a time.</p>
+              <p>Give each post a lock, so only one request can hold it at a time.</p>
               <p>Record every attempt per platform and retry only the sends we are unsure about.</p>
             </dd>
             <dt class="mono">Shipped</dt>
             <dd>
               <p>Live since 1 Dec 2026.</p>
-              <p>Tested with several senders running at once before it went live.</p>
+              <p>Tested with several requests arriving at once before it went live.</p>
             </dd>
           </dl>
         </div>
