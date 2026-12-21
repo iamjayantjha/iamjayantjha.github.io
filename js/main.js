@@ -139,11 +139,83 @@
       if (!input) return;
       input.addEventListener('input', function () {
         if (input.getAttribute('aria-invalid') === 'true') setFieldErr(input, errEl, '');
+        if (!inFlight && statusEl && statusEl.textContent) statusEl.textContent = '';
       });
     };
     clearFieldOnInput(nameEl, nameErr);
     clearFieldOnInput(emailEl, emailErr);
     clearFieldOnInput(textEl, textErr);
+
+    /* Keep Home, End, PageUp and PageDown inside form fields so the browser does not scroll the page. */
+    msgForm.addEventListener('keydown', function (e) {
+      var el = e.target;
+      if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+      if (e.metaKey || e.altKey) return;
+      var k = e.key;
+      if (k !== 'Home' && k !== 'End' && k !== 'PageUp' && k !== 'PageDown') return;
+
+      var val = el.value || '';
+      var hasSel = typeof el.selectionStart === 'number';
+      var isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+
+      if (hasSel) {
+        e.preventDefault();
+        var start = el.selectionStart;
+        var end = el.selectionEnd;
+        var dir = el.selectionDirection || 'forward';
+        var anchor = dir === 'backward' ? end : start;
+        var focus = dir === 'backward' ? start : end;
+        var next = focus;
+
+        if (el.tagName === 'TEXTAREA' && (k === 'Home' || k === 'End') && !e.ctrlKey) {
+          if (k === 'Home') {
+            var prevNl = focus > 0 ? val.lastIndexOf('\n', focus - 1) : -1;
+            next = prevNl === -1 ? 0 : prevNl + 1;
+          } else {
+            var nextNl = val.indexOf('\n', focus);
+            next = nextNl === -1 ? val.length : nextNl;
+          }
+        } else if (k === 'Home' || k === 'PageUp') {
+          next = 0;
+        } else {
+          next = val.length;
+        }
+
+        if (e.shiftKey) {
+          var a = Math.min(anchor, next);
+          var b = Math.max(anchor, next);
+          el.setSelectionRange(a, b, next < anchor ? 'backward' : 'forward');
+        } else {
+          el.setSelectionRange(next, next);
+        }
+
+        if (el.tagName === 'TEXTAREA') {
+          if (k === 'PageUp') el.scrollTop = Math.max(0, el.scrollTop - el.clientHeight);
+          else if (k === 'PageDown') el.scrollTop = Math.min(el.scrollHeight, el.scrollTop + el.clientHeight);
+        }
+      } else if (k === 'PageUp' || k === 'PageDown' || isMac) {
+        e.preventDefault();
+      }
+    });
+
+    var fallbackValidate = function (v) {
+      var errors = {};
+      if (v.name.length < 2 || v.name.length > 80) {
+        errors.name = 'Please enter your name.';
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email) || v.email.length > 120) {
+        errors.email = 'Please enter a valid email address.';
+      }
+      if (v.message.length < 10) {
+        errors.message = 'Please write at least 10 characters.';
+      } else if (v.message.length > 2000) {
+        errors.message = 'Please keep your message under 2000 characters.';
+      }
+      return {
+        ok: !errors.name && !errors.email && !errors.message,
+        errors: errors
+      };
+    };
 
     var safeTrack = function (eventName) {
       if (window.track) window.track(eventName);
@@ -168,7 +240,7 @@
       var logic = window.PortfolioLogic;
       var check = logic
         ? logic.validate({ name: nameVal, email: emailVal, message: msgVal })
-        : { ok: true, errors: {} };
+        : fallbackValidate({ name: nameVal, email: emailVal, message: msgVal });
 
       setFieldErr(nameEl, nameErr, check.errors.name);
       setFieldErr(emailEl, emailErr, check.errors.email);
@@ -211,56 +283,63 @@
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : 0;
 
-      var opts = {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          name: nameVal,
-          email: emailVal,
-          message: msgVal,
-          _replyto: emailVal,
-          _subject: 'Portfolio message from ' + nameVal,
-          _template: 'table',
-          _captcha: 'false',
-          _honey: ''
-        })
-      };
-      if (controller) opts.signal = controller.signal;
+      try {
+        var opts = {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            name: nameVal,
+            email: emailVal,
+            message: msgVal,
+            _replyto: emailVal,
+            _subject: 'Portfolio message from ' + nameVal,
+            _template: 'table',
+            _captcha: 'false',
+            _honey: ''
+          })
+        };
+        if (controller) opts.signal = controller.signal;
 
-      fetch(endpoint, opts)
-        .then(function (res) {
-          return res.json()
-            .catch(function () { return null; })
-            .then(function (data) { return { status: res.status, ok: res.ok, data: data }; });
-        })
-        .then(function (out) {
-          var ok = logic
-            ? logic.isSuccess(out.status, out.data)
-            : (out.ok && !!out.data && (out.data.success === true || out.data.success === 'true'));
-          if (ok) {
-            lastSentAt = Date.now();
-            if (statusEl) statusEl.textContent = 'Message sent. I will reply by email.';
-            msgForm.reset();
-            setFieldErr(nameEl, nameErr, '');
-            setFieldErr(emailEl, emailErr, '');
-            setFieldErr(textEl, textErr, '');
-            safeTrack('message_sent');
-          } else {
+        fetch(endpoint, opts)
+          .then(function (res) {
+            return res.json()
+              .catch(function () { return null; })
+              .then(function (data) { return { status: res.status, ok: res.ok, data: data }; });
+          })
+          .then(function (out) {
+            var ok = logic
+              ? logic.isSuccess(out.status, out.data)
+              : (out.ok && !!out.data && (out.data.success === true || out.data.success === 'true'));
+            if (ok) {
+              lastSentAt = Date.now();
+              if (statusEl) statusEl.textContent = 'Message sent. I will reply by email.';
+              msgForm.reset();
+              setFieldErr(nameEl, nameErr, '');
+              setFieldErr(emailEl, emailErr, '');
+              setFieldErr(textEl, textErr, '');
+              safeTrack('message_sent');
+            } else {
+              if (statusEl) statusEl.textContent = 'Could not send the message. Please email me at jayantanandjha4186@gmail.com instead.';
+              safeTrack('message_error');
+            }
+          })
+          .catch(function () {
             if (statusEl) statusEl.textContent = 'Could not send the message. Please email me at jayantanandjha4186@gmail.com instead.';
             safeTrack('message_error');
-          }
-        })
-        .catch(function () {
-          if (statusEl) statusEl.textContent = 'Could not send the message. Please email me at jayantanandjha4186@gmail.com instead.';
-          safeTrack('message_error');
-        })
-        .then(function () {
-          if (timer) clearTimeout(timer);
-          restoreButton();
-        });
+          })
+          .then(function () {
+            if (timer) clearTimeout(timer);
+            restoreButton();
+          });
+      } catch (err) {
+        if (timer) clearTimeout(timer);
+        restoreButton();
+        if (statusEl) statusEl.textContent = 'Could not send the message. Please email me at jayantanandjha4186@gmail.com instead.';
+        safeTrack('message_error');
+      }
     });
   }
 

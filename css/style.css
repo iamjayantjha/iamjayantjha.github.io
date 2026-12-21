@@ -436,7 +436,7 @@ html.anim .expand { order: 2; }
 }
 .msg input:not(.msg-trap), .msg textarea {
   width: 100%; min-width: 0; min-height: 44px; padding: .55rem 0;
-  background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
+  background: transparent; border: 0; border-bottom: 1px solid var(--dim); border-radius: 0;
   box-shadow: none; appearance: none; -webkit-appearance: none;
   font-family: var(--body); font-size: 1rem; line-height: 1.5; color: var(--bone);
   caret-color: var(--accent); cursor: text; color-scheme: dark;
@@ -448,7 +448,9 @@ html.anim .expand { order: 2; }
 .msg input:not(.msg-trap):focus-visible, .msg textarea:focus-visible {
   outline: 3px solid var(--focus); outline-offset: 4px;
 }
-.msg [aria-invalid="true"] { border-bottom-color: var(--accent); }
+.msg input:not(.msg-trap)[aria-invalid="true"], .msg textarea[aria-invalid="true"] {
+  border-bottom-color: var(--accent);
+}
 .msg-trap {
   position: absolute; left: -9999px; top: auto; width: 1px; height: 1px;
   overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);

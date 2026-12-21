@@ -1,4 +1,4 @@
-/* Microsoft Clarity loader and lightweight event tracking. No cookies or storage of its own. */
+/* Microsoft Clarity loader and lightweight event tracking. This file stores nothing itself, but Microsoft Clarity, once an ID is set, sets its own cookies and records sessions. */
 (function () {
   var noop = function () {};
   var dnt =
@@ -75,22 +75,21 @@
       });
     }
 
-    document.addEventListener('click', function (e) {
-      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-      if (!a) return;
-      var href = a.getAttribute('href') || '';
-      if (/\.pdf($|[?#])/i.test(href)) {
-        window.track('click_resume');
-      } else if (/linkedin\.com/i.test(href)) {
-        window.track('click_linkedin');
-      } else if (/github\.com/i.test(href)) {
-        window.track('click_github');
-      } else if (href.indexOf('mailto:') === 0) {
-        window.track('click_email');
-      } else if (a.getAttribute('target') === '_blank' && a.closest('.panel')) {
-        window.track('click_case_link');
-      }
-    });
+    if (logic && typeof logic.classifyLink === 'function') {
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        var evt = logic.classifyLink({
+          href: a.getAttribute('href') || '',
+          hostname: a.hostname || '',
+          pathname: a.pathname || '',
+          protocol: a.protocol || '',
+          inPanel: !!(a.closest && a.closest('.panel')),
+          targetBlank: a.getAttribute('target') === '_blank'
+        });
+        if (evt) window.track(evt);
+      });
+    }
   }
 
   if (document.readyState === 'loading') {
