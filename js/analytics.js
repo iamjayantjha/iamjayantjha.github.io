@@ -13,7 +13,7 @@
     : /^[a-z0-9]{6,20}$/i.test(rawId);
 
   if (dnt || !validId) {
-    window.track = noop;
+    window.portfolioTrack = noop;
     return;
   }
 
@@ -27,11 +27,12 @@
   if (first && first.parentNode) first.parentNode.insertBefore(s, first);
   else if (document.head) document.head.appendChild(s);
 
-  window.track = function (name) {
+  var trackEvent = function (name) {
     try {
       window.clarity('event', name);
     } catch (e) {}
   };
+  window.portfolioTrack = trackEvent;
 
   function init() {
     if (typeof IntersectionObserver !== 'undefined') {
@@ -42,10 +43,10 @@
           var id = entry.target.id;
           if (!id || seenSections[id]) return;
           seenSections[id] = true;
-          window.track('view_' + id);
+          trackEvent('view_' + id);
           secObs.unobserve(entry.target);
         });
-      }, { threshold: 0.35 });
+      }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
 
       ['work', 'method', 'journey', 'contact'].forEach(function (id) {
         var el = document.getElementById(id);
@@ -64,7 +65,7 @@
           }
           if (!key || seenCases[key]) return;
           seenCases[key] = true;
-          window.track('case_' + key);
+          trackEvent('case_' + key);
           panelObs.unobserve(el);
         });
       }, { threshold: 0.5 });
@@ -87,7 +88,7 @@
           inPanel: !!(a.closest && a.closest('.panel')),
           targetBlank: a.getAttribute('target') === '_blank'
         });
-        if (evt) window.track(evt);
+        if (evt) trackEvent(evt);
       });
     }
   }

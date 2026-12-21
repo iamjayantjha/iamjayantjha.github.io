@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const rootDir = resolve(__dirname, '..');
 const require = createRequire(import.meta.url);
 const { validate, isClarityId, isSuccess, classifyLink } = require('../js/form-logic.js');
 
@@ -226,4 +231,94 @@ test('classifyLink: classifies each branch in priority order', () => {
     }),
     ''
   );
+  assert.equal(
+    classifyLink({
+      href: 'https://www.github.com/iamjayantjha',
+      hostname: 'www.github.com',
+      pathname: '/iamjayantjha',
+      protocol: 'https:',
+      inPanel: false,
+      targetBlank: true
+    }),
+    'click_github'
+  );
+  assert.equal(
+    classifyLink({
+      href: 'https://GitHub.com./iamjayantjha',
+      hostname: 'GitHub.com.',
+      pathname: '/iamjayantjha',
+      protocol: 'https:',
+      inPanel: false,
+      targetBlank: true
+    }),
+    'click_github'
+  );
+  assert.equal(
+    classifyLink({
+      href: 'https://gist.github.com/iamjayantjha/123',
+      hostname: 'gist.github.com',
+      pathname: '/iamjayantjha/123',
+      protocol: 'https:',
+      inPanel: false,
+      targetBlank: true
+    }),
+    ''
+  );
+  assert.equal(
+    classifyLink({
+      href: 'https://in.linkedin.com/in/iamjayantjha/',
+      hostname: 'in.linkedin.com',
+      pathname: '/in/iamjayantjha/',
+      protocol: 'https:',
+      inPanel: false,
+      targetBlank: true
+    }),
+    'click_linkedin'
+  );
+  assert.equal(
+    classifyLink({
+      href: 'mailto:jayant@example.com/resume.pdf',
+      hostname: '',
+      pathname: 'jayant@example.com/resume.pdf',
+      protocol: 'mailto:',
+      inPanel: false,
+      targetBlank: false
+    }),
+    'click_email'
+  );
+  assert.equal(
+    classifyLink({
+      href: './Jayant_Anand_Jha_Resume.pdf',
+      hostname: '',
+      pathname: '',
+      protocol: '',
+      inPanel: false,
+      targetBlank: false
+    }),
+    'click_resume'
+  );
+  assert.equal(
+    classifyLink({
+      href: 'https://github.com/iamjayantjha/repo',
+      hostname: 'github.com',
+      pathname: '/iamjayantjha/repo',
+      protocol: 'https:',
+      inPanel: true,
+      targetBlank: false
+    }),
+    'click_github'
+  );
+});
+
+test('global tracker name does not collide with #track element', () => {
+  const mainJs = readFileSync(resolve(rootDir, 'js/main.js'), 'utf8');
+  const analyticsJs = readFileSync(resolve(rootDir, 'js/analytics.js'), 'utf8');
+  const indexHtml = readFileSync(resolve(rootDir, 'index.html'), 'utf8');
+
+  for (const [name, src] of [['js/main.js', mainJs], ['js/analytics.js', analyticsJs]]) {
+    assert.equal(src.includes('window.track('), false, `${name} must not contain window.track(`);
+    assert.equal(src.includes('window.track ='), false, `${name} must not contain window.track =`);
+    assert.equal(src.includes('window.track)'), false, `${name} must not contain window.track)`);
+  }
+  assert.equal(indexHtml.includes('id="portfolioTrack"'), false, 'index.html must not have id="portfolioTrack"');
 });

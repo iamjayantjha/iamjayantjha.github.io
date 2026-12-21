@@ -125,6 +125,8 @@
     var sendBtn = msgForm.querySelector('.msg-send');
     var honeyEl = msgForm.querySelector('input[name="_honey"]');
     var defaultBtnText = sendBtn ? sendBtn.textContent : 'Send message';
+    var SUCCESS_TEXT = 'Message sent. I will reply by email.';
+    var WAIT_TEXT = 'Message already sent. Please wait a minute before sending another.';
     var inFlight = false;
     var lastSentAt = 0;
 
@@ -139,63 +141,49 @@
       if (!input) return;
       input.addEventListener('input', function () {
         if (input.getAttribute('aria-invalid') === 'true') setFieldErr(input, errEl, '');
-        if (!inFlight && statusEl && statusEl.textContent) statusEl.textContent = '';
+        if (!inFlight && statusEl && (statusEl.textContent === SUCCESS_TEXT || statusEl.textContent === WAIT_TEXT)) {
+          statusEl.textContent = '';
+        }
       });
     };
     clearFieldOnInput(nameEl, nameErr);
     clearFieldOnInput(emailEl, emailErr);
     clearFieldOnInput(textEl, textErr);
 
-    /* Keep Home, End, PageUp and PageDown inside form fields so the browser does not scroll the page. */
+    /* Keep Home, End, PageUp and PageDown from scrolling the page while keeping native caret behaviour. */
+    var guardTimer = 0;
+    var guardHandler = null;
+    var clearScrollGuard = function () {
+      if (guardTimer) {
+        clearTimeout(guardTimer);
+        guardTimer = 0;
+      }
+      if (guardHandler) {
+        window.removeEventListener('scroll', guardHandler);
+        guardHandler = null;
+      }
+    };
     msgForm.addEventListener('keydown', function (e) {
       var el = e.target;
       if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
-      if (e.metaKey || e.altKey) return;
       var k = e.key;
       if (k !== 'Home' && k !== 'End' && k !== 'PageUp' && k !== 'PageDown') return;
+      if (e.isComposing || e.keyCode === 229) return;
 
-      var val = el.value || '';
-      var hasSel = typeof el.selectionStart === 'number';
-      var isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
-
-      if (hasSel) {
-        e.preventDefault();
-        var start = el.selectionStart;
-        var end = el.selectionEnd;
-        var dir = el.selectionDirection || 'forward';
-        var anchor = dir === 'backward' ? end : start;
-        var focus = dir === 'backward' ? start : end;
-        var next = focus;
-
-        if (el.tagName === 'TEXTAREA' && (k === 'Home' || k === 'End') && !e.ctrlKey) {
-          if (k === 'Home') {
-            var prevNl = focus > 0 ? val.lastIndexOf('\n', focus - 1) : -1;
-            next = prevNl === -1 ? 0 : prevNl + 1;
-          } else {
-            var nextNl = val.indexOf('\n', focus);
-            next = nextNl === -1 ? val.length : nextNl;
+      if (!guardHandler) {
+        var y = window.scrollY;
+        guardHandler = function () {
+          if (Math.abs(window.scrollY - y) > 1) {
+            window.scrollTo(0, y);
+            if (typeof lenis !== 'undefined' && lenis && lenis.scrollTo) {
+              lenis.scrollTo(y, { immediate: true, force: true });
+            }
           }
-        } else if (k === 'Home' || k === 'PageUp') {
-          next = 0;
-        } else {
-          next = val.length;
-        }
-
-        if (e.shiftKey) {
-          var a = Math.min(anchor, next);
-          var b = Math.max(anchor, next);
-          el.setSelectionRange(a, b, next < anchor ? 'backward' : 'forward');
-        } else {
-          el.setSelectionRange(next, next);
-        }
-
-        if (el.tagName === 'TEXTAREA') {
-          if (k === 'PageUp') el.scrollTop = Math.max(0, el.scrollTop - el.clientHeight);
-          else if (k === 'PageDown') el.scrollTop = Math.min(el.scrollHeight, el.scrollTop + el.clientHeight);
-        }
-      } else if (k === 'PageUp' || k === 'PageDown' || isMac) {
-        e.preventDefault();
+        };
+        window.addEventListener('scroll', guardHandler, { passive: true });
       }
+      if (guardTimer) clearTimeout(guardTimer);
+      guardTimer = setTimeout(clearScrollGuard, 400);
     });
 
     var fallbackValidate = function (v) {
@@ -218,7 +206,7 @@
     };
 
     var safeTrack = function (eventName) {
-      if (window.track) window.track(eventName);
+      try { if (typeof window.portfolioTrack === 'function') window.portfolioTrack(eventName); } catch (e) {}
     };
 
     var restoreButton = function () {
@@ -255,13 +243,13 @@
       }
 
       if (honeyEl && honeyEl.value) {
-        if (statusEl) statusEl.textContent = 'Message sent. I will reply by email.';
+        if (statusEl) statusEl.textContent = SUCCESS_TEXT;
         msgForm.reset();
         return;
       }
 
       if (lastSentAt && (Date.now() - lastSentAt) < 60000) {
-        if (statusEl) statusEl.textContent = 'Message already sent. Please wait a minute before sending another.';
+        if (statusEl) statusEl.textContent = WAIT_TEXT;
         return;
       }
 
@@ -315,7 +303,7 @@
               : (out.ok && !!out.data && (out.data.success === true || out.data.success === 'true'));
             if (ok) {
               lastSentAt = Date.now();
-              if (statusEl) statusEl.textContent = 'Message sent. I will reply by email.';
+              if (statusEl) statusEl.textContent = SUCCESS_TEXT;
               msgForm.reset();
               setFieldErr(nameEl, nameErr, '');
               setFieldErr(emailEl, emailErr, '');
