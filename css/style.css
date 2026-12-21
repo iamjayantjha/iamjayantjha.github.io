@@ -422,3 +422,51 @@ html.anim .expand { order: 2; }
 @media (min-width: 1280px) and (min-height: 800px) {
   .hero-main { top: calc(7.4rem + var(--A) / 2 + 1.5rem); }
 }
+
+/* ---------- contact message form ---------- */
+.msg-intro { margin-top: 2.2rem; color: var(--dim); }
+.msg {
+  position: relative; max-width: 46rem; width: 100%; margin-top: 2.5rem;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem 2rem;
+}
+.msg-field { display: flex; flex-direction: column; min-width: 0; }
+.msg-field label {
+  font-family: var(--mono); font-size: .8125rem; letter-spacing: .02em; line-height: 1.5;
+  color: var(--dim); margin-bottom: .35rem;
+}
+.msg input:not(.msg-trap), .msg textarea {
+  width: 100%; min-width: 0; min-height: 44px; padding: .55rem 0;
+  background: transparent; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
+  box-shadow: none; appearance: none; -webkit-appearance: none;
+  font-family: var(--body); font-size: 1rem; line-height: 1.5; color: var(--bone);
+  caret-color: var(--accent); cursor: text; color-scheme: dark;
+}
+.msg textarea { resize: vertical; min-height: 6.5rem; }
+.msg input:not(.msg-trap):focus, .msg textarea:focus {
+  outline: none; border-bottom-color: var(--accent);
+}
+.msg input:not(.msg-trap):focus-visible, .msg textarea:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 4px;
+}
+.msg [aria-invalid="true"] { border-bottom-color: var(--accent); }
+.msg-trap {
+  position: absolute; left: -9999px; top: auto; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);
+  opacity: 0; pointer-events: none;
+}
+.msg-err { color: var(--accent); margin-top: .4rem; }
+.msg-err:empty { margin-top: 0; }
+.msg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: .4rem; }
+.msg-send {
+  font-family: var(--mono); font-size: .875rem; letter-spacing: .02em; line-height: 1.4;
+  color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 0;
+  padding: .85rem 1.4rem; min-height: 44px; cursor: pointer; will-change: transform;
+}
+.msg-send:hover, .msg-send:focus-visible { background: var(--accent); color: var(--ink); }
+.msg-send:disabled { opacity: .6; cursor: progress; }
+.msg-send:disabled:hover { background: transparent; color: var(--accent); }
+.msg-status { color: var(--bone); }
+@media (min-width: 900px) {
+  .msg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .msg-full, .msg-actions { grid-column: 1 / -1; }
+}

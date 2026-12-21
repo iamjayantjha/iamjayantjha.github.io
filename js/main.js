@@ -112,6 +112,158 @@
     window.addEventListener('scroll', function () { if (lastPointer !== 'mouse' && (activeFig || hoverFig)) { hoverFig = null; hideNote(); } }, { passive: true });
   }
 
+  /* Contact message form: works with or without motion. */
+  var msgForm = document.getElementById('msg-form');
+  if (msgForm) {
+    var nameEl = document.getElementById('msg-name');
+    var emailEl = document.getElementById('msg-email');
+    var textEl = document.getElementById('msg-text');
+    var nameErr = document.getElementById('msg-name-err');
+    var emailErr = document.getElementById('msg-email-err');
+    var textErr = document.getElementById('msg-text-err');
+    var statusEl = document.getElementById('msg-status');
+    var sendBtn = msgForm.querySelector('.msg-send');
+    var honeyEl = msgForm.querySelector('input[name="_honey"]');
+    var defaultBtnText = sendBtn ? sendBtn.textContent : 'Send message';
+    var inFlight = false;
+    var lastSentAt = 0;
+
+    var setFieldErr = function (input, errEl, msg) {
+      if (errEl) errEl.textContent = msg || '';
+      if (!input) return;
+      if (msg) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    };
+
+    var clearFieldOnInput = function (input, errEl) {
+      if (!input) return;
+      input.addEventListener('input', function () {
+        if (input.getAttribute('aria-invalid') === 'true') setFieldErr(input, errEl, '');
+      });
+    };
+    clearFieldOnInput(nameEl, nameErr);
+    clearFieldOnInput(emailEl, emailErr);
+    clearFieldOnInput(textEl, textErr);
+
+    var safeTrack = function (eventName) {
+      if (window.track) window.track(eventName);
+    };
+
+    var restoreButton = function () {
+      inFlight = false;
+      if (sendBtn) {
+        sendBtn.disabled = false;
+        sendBtn.textContent = defaultBtnText;
+      }
+      msgForm.removeAttribute('aria-busy');
+    };
+
+    msgForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (inFlight) return;
+
+      var nameVal = nameEl ? nameEl.value.trim() : '';
+      var emailVal = emailEl ? emailEl.value.trim() : '';
+      var msgVal = textEl ? textEl.value.trim() : '';
+      var logic = window.PortfolioLogic;
+      var check = logic
+        ? logic.validate({ name: nameVal, email: emailVal, message: msgVal })
+        : { ok: true, errors: {} };
+
+      setFieldErr(nameEl, nameErr, check.errors.name);
+      setFieldErr(emailEl, emailErr, check.errors.email);
+      setFieldErr(textEl, textErr, check.errors.message);
+
+      if (!check.ok) {
+        if (statusEl) statusEl.textContent = '';
+        if (check.errors.name && nameEl) nameEl.focus();
+        else if (check.errors.email && emailEl) emailEl.focus();
+        else if (check.errors.message && textEl) textEl.focus();
+        return;
+      }
+
+      if (honeyEl && honeyEl.value) {
+        if (statusEl) statusEl.textContent = 'Message sent. I will reply by email.';
+        msgForm.reset();
+        return;
+      }
+
+      if (lastSentAt && (Date.now() - lastSentAt) < 60000) {
+        if (statusEl) statusEl.textContent = 'Message already sent. Please wait a minute before sending another.';
+        return;
+      }
+
+      var endpoint = msgForm.getAttribute('data-endpoint') || '';
+      if (!endpoint || typeof fetch !== 'function') {
+        if (statusEl) statusEl.textContent = 'Could not send the message. Please email me at jayantanandjha4186@gmail.com instead.';
+        safeTrack('message_error');
+        return;
+      }
+
+      inFlight = true;
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Sending\u2026';
+      }
+      if (statusEl) statusEl.textContent = 'Sending your message\u2026';
+      msgForm.setAttribute('aria-busy', 'true');
+
+      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : 0;
+
+      var opts = {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          name: nameVal,
+          email: emailVal,
+          message: msgVal,
+          _replyto: emailVal,
+          _subject: 'Portfolio message from ' + nameVal,
+          _template: 'table',
+          _captcha: 'false',
+          _honey: ''
+        })
+      };
+      if (controller) opts.signal = controller.signal;
+
+      fetch(endpoint, opts)
+        .then(function (res) {
+          return res.json()
+            .catch(function () { return null; })
+            .then(function (data) { return { status: res.status, ok: res.ok, data: data }; });
+        })
+        .then(function (out) {
+          var ok = logic
+            ? logic.isSuccess(out.status, out.data)
+            : (out.ok && !!out.data && (out.data.success === true || out.data.success === 'true'));
+          if (ok) {
+            lastSentAt = Date.now();
+            if (statusEl) statusEl.textContent = 'Message sent. I will reply by email.';
+            msgForm.reset();
+            setFieldErr(nameEl, nameErr, '');
+            setFieldErr(emailEl, emailErr, '');
+            setFieldErr(textEl, textErr, '');
+            safeTrack('message_sent');
+          } else {
+            if (statusEl) statusEl.textContent = 'Could not send the message. Please email me at jayantanandjha4186@gmail.com instead.';
+            safeTrack('message_error');
+          }
+        })
+        .catch(function () {
+          if (statusEl) statusEl.textContent = 'Could not send the message. Please email me at jayantanandjha4186@gmail.com instead.';
+          safeTrack('message_error');
+        })
+        .then(function () {
+          if (timer) clearTimeout(timer);
+          restoreButton();
+        });
+    });
+  }
+
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce || !window.gsap || !window.ScrollTrigger || !window.Lenis) {
     root.classList.remove('pre');
@@ -439,6 +591,7 @@
       var mx = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3' });
       var my = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3' });
       el.addEventListener('mousemove', function (e) {
+        if (el.disabled) { mx(0); my(0); return; }
         var r = el.getBoundingClientRect();
         mx((e.clientX - (r.left + r.width / 2)) * 0.25);
         my((e.clientY - (r.top + r.height / 2)) * 0.35);

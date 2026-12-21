@@ -25,6 +25,7 @@
 <meta name="twitter:image" content="https://iamjayantjha.github.io/assets/og.jpg">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0e0e0c">
+<meta name="clarity-project" content="">
 <script>
   (function () {
     var d = document.documentElement;
@@ -515,6 +516,29 @@
   <section class="contact" id="contact" data-nav="dark" aria-labelledby="h-contact">
     <h2 id="h-contact">Have something at zero? Write to me.</h2>
     <p><a class="cta-mail mag" href="mailto:jayantanandjha4186@gmail.com">jayantanandjha4186@gmail.com</a></p>
+    <p class="msg-intro">Or write here. It lands in my inbox.</p>
+    <form class="msg" id="msg-form" data-endpoint="https://formsubmit.co/ajax/jayantanandjha4186@gmail.com" novalidate>
+      <div class="msg-field">
+        <label for="msg-name">Your name</label>
+        <input type="text" name="name" id="msg-name" autocomplete="name" maxlength="80" aria-describedby="msg-name-err" required>
+        <p class="msg-err mono" id="msg-name-err"></p>
+      </div>
+      <div class="msg-field">
+        <label for="msg-email">Your email</label>
+        <input type="email" name="email" id="msg-email" autocomplete="email" maxlength="120" aria-describedby="msg-email-err" required>
+        <p class="msg-err mono" id="msg-email-err"></p>
+      </div>
+      <div class="msg-field msg-full">
+        <label for="msg-text">Message</label>
+        <textarea name="message" id="msg-text" rows="4" maxlength="2000" aria-describedby="msg-text-err" data-lenis-prevent required></textarea>
+        <p class="msg-err mono" id="msg-text-err"></p>
+      </div>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="msg-trap">
+      <div class="msg-actions">
+        <button type="submit" class="msg-send mag">Send message</button>
+        <p class="msg-status mono" id="msg-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
     <ul class="cta-links">
       <li><a class="mag" href="https://www.linkedin.com/in/iamjayantjha/" target="_blank" rel="me noopener noreferrer">LinkedIn<span class="sr"> (opens in new tab)</span></a></li>
       <li><a class="mag" href="https://github.com/iamjayantjha" target="_blank" rel="me noopener noreferrer">GitHub<span class="sr"> (opens in new tab)</span></a></li>
@@ -530,6 +554,8 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
+<script src="js/form-logic.js"></script>
+<script src="js/analytics.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
