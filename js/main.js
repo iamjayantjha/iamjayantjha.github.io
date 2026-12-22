@@ -150,56 +150,24 @@
     clearFieldOnInput(emailEl, emailErr);
     clearFieldOnInput(textEl, textErr);
 
-    /* Keep Home, End, PageUp and PageDown from scrolling the page while keeping native caret behaviour. */
-    var guardTimer = 0;
-    var guardHandler = null;
-    var releaseOpts = { capture: true, passive: true };
-    var guardKeydown = function (e) {
-      var t = e.target;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && msgForm.contains(t)) return;
-      clearScrollGuard();
-    };
-    var clearScrollGuard = function () {
-      if (guardTimer) {
-        clearTimeout(guardTimer);
-        guardTimer = 0;
-      }
-      if (guardHandler) {
-        window.removeEventListener('scroll', guardHandler);
-        msgForm.removeEventListener('focusout', clearScrollGuard, releaseOpts);
-        window.removeEventListener('wheel', clearScrollGuard, releaseOpts);
-        window.removeEventListener('touchstart', clearScrollGuard, releaseOpts);
-        window.removeEventListener('pointerdown', clearScrollGuard, releaseOpts);
-        window.removeEventListener('keydown', guardKeydown, releaseOpts);
-        guardHandler = null;
-      }
-    };
+    /* Keep Home, End, PageUp and PageDown from scrolling or jumping the page while typing in the form. */
+    var isMac = /Mac|iPhone|iPad|iPod/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '');
     msgForm.addEventListener('keydown', function (e) {
       var el = e.target;
       if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
       var k = e.key;
       if (k !== 'Home' && k !== 'End' && k !== 'PageUp' && k !== 'PageDown') return;
+      if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.isComposing || e.keyCode === 229) return;
+      if (!isMac && (k === 'Home' || k === 'End')) return;
 
-      if (!guardHandler) {
-        var y = window.scrollY;
-        guardHandler = function () {
-          if (Math.abs(window.scrollY - y) > 1) {
-            window.scrollTo(0, y);
-            if (typeof lenis !== 'undefined' && lenis && lenis.scrollTo) {
-              lenis.scrollTo(y, { immediate: true, force: true });
-            }
-          }
-        };
-        window.addEventListener('scroll', guardHandler, { passive: true });
-        msgForm.addEventListener('focusout', clearScrollGuard, releaseOpts);
-        window.addEventListener('wheel', clearScrollGuard, releaseOpts);
-        window.addEventListener('touchstart', clearScrollGuard, releaseOpts);
-        window.addEventListener('pointerdown', clearScrollGuard, releaseOpts);
-        window.addEventListener('keydown', guardKeydown, releaseOpts);
+      e.preventDefault();
+      if (el.tagName === 'TEXTAREA') {
+        if (k === 'Home') el.scrollTop = 0;
+        else if (k === 'End') el.scrollTop = el.scrollHeight;
+        else if (k === 'PageUp') el.scrollTop -= el.clientHeight;
+        else if (k === 'PageDown') el.scrollTop += el.clientHeight;
       }
-      if (guardTimer) clearTimeout(guardTimer);
-      guardTimer = setTimeout(clearScrollGuard, 400);
     });
 
     var fallbackValidate = function (v) {
