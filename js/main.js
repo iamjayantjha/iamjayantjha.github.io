@@ -153,6 +153,12 @@
     /* Keep Home, End, PageUp and PageDown from scrolling the page while keeping native caret behaviour. */
     var guardTimer = 0;
     var guardHandler = null;
+    var releaseOpts = { capture: true, passive: true };
+    var guardKeydown = function (e) {
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && msgForm.contains(t)) return;
+      clearScrollGuard();
+    };
     var clearScrollGuard = function () {
       if (guardTimer) {
         clearTimeout(guardTimer);
@@ -160,6 +166,11 @@
       }
       if (guardHandler) {
         window.removeEventListener('scroll', guardHandler);
+        msgForm.removeEventListener('focusout', clearScrollGuard, releaseOpts);
+        window.removeEventListener('wheel', clearScrollGuard, releaseOpts);
+        window.removeEventListener('touchstart', clearScrollGuard, releaseOpts);
+        window.removeEventListener('pointerdown', clearScrollGuard, releaseOpts);
+        window.removeEventListener('keydown', guardKeydown, releaseOpts);
         guardHandler = null;
       }
     };
@@ -181,6 +192,11 @@
           }
         };
         window.addEventListener('scroll', guardHandler, { passive: true });
+        msgForm.addEventListener('focusout', clearScrollGuard, releaseOpts);
+        window.addEventListener('wheel', clearScrollGuard, releaseOpts);
+        window.addEventListener('touchstart', clearScrollGuard, releaseOpts);
+        window.addEventListener('pointerdown', clearScrollGuard, releaseOpts);
+        window.addEventListener('keydown', guardKeydown, releaseOpts);
       }
       if (guardTimer) clearTimeout(guardTimer);
       guardTimer = setTimeout(clearScrollGuard, 400);
